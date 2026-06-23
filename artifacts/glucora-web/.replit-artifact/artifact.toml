@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/glucora-web/"
+title = "Glucora Web"
+version = "1.0.0"
+id = "artifacts/glucora-web"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/glucora-web/" ]
+localPort = 21255
+
+[services.development]
+run = "pnpm --filter @workspace/glucora-web run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/glucora-web", "run", "build" ]
+publicDir = "artifacts/glucora-web/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21255"
+BASE_PATH = "/glucora-web/"

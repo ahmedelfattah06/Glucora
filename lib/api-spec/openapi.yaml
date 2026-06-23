@@ -1,0 +1,645 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Glucora diabetes management API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication
+  - name: glucose
+    description: Glucose readings
+  - name: medications
+    description: Medications
+  - name: journal
+    description: Journal entries
+  - name: dashboard
+    description: Dashboard summaries
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Auth token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthToken"
+        "401":
+          description: Unauthorized
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Created user + token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthToken"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+    patch:
+      operationId: updateMe
+      tags: [auth]
+      summary: Update profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /glucose:
+    get:
+      operationId: getGlucoseReadings
+      tags: [glucose]
+      summary: List glucose readings
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: List of readings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GlucoseReading"
+    post:
+      operationId: createGlucoseReading
+      tags: [glucose]
+      summary: Log a glucose reading
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GlucoseReadingInput"
+      responses:
+        "201":
+          description: Created reading
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlucoseReading"
+
+  /glucose/{id}:
+    delete:
+      operationId: deleteGlucoseReading
+      tags: [glucose]
+      summary: Delete a glucose reading
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /medications:
+    get:
+      operationId: getMedications
+      tags: [medications]
+      summary: List medications
+      responses:
+        "200":
+          description: List of medications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Medication"
+    post:
+      operationId: createMedication
+      tags: [medications]
+      summary: Add a medication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicationInput"
+      responses:
+        "201":
+          description: Created medication
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medication"
+
+  /medications/{id}:
+    patch:
+      operationId: updateMedication
+      tags: [medications]
+      summary: Update a medication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicationUpdate"
+      responses:
+        "200":
+          description: Updated medication
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medication"
+    delete:
+      operationId: deleteMedication
+      tags: [medications]
+      summary: Delete a medication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /medications/{id}/log:
+    post:
+      operationId: logMedication
+      tags: [medications]
+      summary: Log a medication dose taken
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicationLogInput"
+      responses:
+        "201":
+          description: Logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicationLog"
+
+  /journal:
+    get:
+      operationId: getJournalEntries
+      tags: [journal]
+      summary: List journal entries
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: List of entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JournalEntry"
+    post:
+      operationId: createJournalEntry
+      tags: [journal]
+      summary: Create a journal entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalEntryInput"
+      responses:
+        "201":
+          description: Created entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+
+  /journal/{id}:
+    delete:
+      operationId: deleteJournalEntry
+      tags: [journal]
+      summary: Delete a journal entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Dashboard summary stats
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/tir:
+    get:
+      operationId: getTimeInRange
+      tags: [dashboard]
+      summary: Time-in-range breakdown
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 7
+      responses:
+        "200":
+          description: TIR breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeInRange"
+
+  /dashboard/insights:
+    get:
+      operationId: getInsights
+      tags: [dashboard]
+      summary: AI-generated health insights
+      responses:
+        "200":
+          description: Insights
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Insight"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    RegisterInput:
+      type: object
+      required: [email, password, name]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+
+    AuthToken:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      required: [id, email, name]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        diabetesType:
+          type: ["string", "null"]
+        targetMin:
+          type: ["integer", "null"]
+        targetMax:
+          type: ["integer", "null"]
+        age:
+          type: ["integer", "null"]
+        weight:
+          type: ["number", "null"]
+        height:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        diabetesType:
+          type: string
+        targetMin:
+          type: integer
+        targetMax:
+          type: integer
+        age:
+          type: integer
+        weight:
+          type: number
+        height:
+          type: number
+
+    GlucoseReading:
+      type: object
+      required: [id, value, unit, context, timestamp]
+      properties:
+        id:
+          type: integer
+        value:
+          type: number
+        unit:
+          type: string
+        context:
+          type: string
+        notes:
+          type: ["string", "null"]
+        timestamp:
+          type: string
+
+    GlucoseReadingInput:
+      type: object
+      required: [value, unit, context]
+      properties:
+        value:
+          type: number
+        unit:
+          type: string
+        context:
+          type: string
+        notes:
+          type: string
+        timestamp:
+          type: string
+
+    Medication:
+      type: object
+      required: [id, name, dosage, frequency, type]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        dosage:
+          type: string
+        frequency:
+          type: string
+        type:
+          type: string
+        notes:
+          type: ["string", "null"]
+        active:
+          type: boolean
+
+    MedicationInput:
+      type: object
+      required: [name, dosage, frequency, type]
+      properties:
+        name:
+          type: string
+        dosage:
+          type: string
+        frequency:
+          type: string
+        type:
+          type: string
+        notes:
+          type: string
+
+    MedicationUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        dosage:
+          type: string
+        frequency:
+          type: string
+        type:
+          type: string
+        notes:
+          type: string
+        active:
+          type: boolean
+
+    MedicationLogInput:
+      type: object
+      required: [takenAt]
+      properties:
+        takenAt:
+          type: string
+        skipped:
+          type: boolean
+
+    MedicationLog:
+      type: object
+      required: [id, medicationId, takenAt]
+      properties:
+        id:
+          type: integer
+        medicationId:
+          type: integer
+        takenAt:
+          type: string
+        skipped:
+          type: boolean
+
+    JournalEntry:
+      type: object
+      required: [id, timestamp]
+      properties:
+        id:
+          type: integer
+        mood:
+          type: ["integer", "null"]
+        energy:
+          type: ["integer", "null"]
+        stress:
+          type: ["integer", "null"]
+        sleepHours:
+          type: ["number", "null"]
+        exerciseMinutes:
+          type: ["integer", "null"]
+        symptoms:
+          type: array
+          items:
+            type: string
+        notes:
+          type: ["string", "null"]
+        timestamp:
+          type: string
+
+    JournalEntryInput:
+      type: object
+      properties:
+        mood:
+          type: integer
+        energy:
+          type: integer
+        stress:
+          type: integer
+        sleepHours:
+          type: number
+        exerciseMinutes:
+          type: integer
+        symptoms:
+          type: array
+          items:
+            type: string
+        notes:
+          type: string
+        timestamp:
+          type: string
+
+    DashboardSummary:
+      type: object
+      required: [todayReadings, weekAvgGlucose, timeInRange, adherenceRate, healthScore]
+      properties:
+        todayReadings:
+          type: integer
+        weekAvgGlucose:
+          type: ["number", "null"]
+        lastGlucose:
+          type: ["number", "null"]
+        lastGlucoseContext:
+          type: ["string", "null"]
+        lastGlucoseTime:
+          type: ["string", "null"]
+        timeInRange:
+          type: number
+        adherenceRate:
+          type: number
+        healthScore:
+          type: integer
+        activeMedications:
+          type: integer
+        hba1cEstimate:
+          type: ["number", "null"]
+
+    TimeInRange:
+      type: object
+      required: [inRange, low, veryLow, high, veryHigh]
+      properties:
+        inRange:
+          type: number
+        low:
+          type: number
+        veryLow:
+          type: number
+        high:
+          type: number
+        veryHigh:
+          type: number
+        totalReadings:
+          type: integer
+
+    Insight:
+      type: object
+      required: [id, title, explanation, action, confidence]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        explanation:
+          type: string
+        action:
+          type: string
+        confidence:
+          type: integer
+        type:
+          type: string

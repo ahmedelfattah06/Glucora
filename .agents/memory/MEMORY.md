@@ -1,0 +1,2 @@
+- [Glucora mobile app](glucora-architecture.md) — Expo app with AsyncStorage, no backend; all data local; demo: alex@example.com / password123
+- [Glucora web app](glucora-web-architecture.md) — Full-stack React+Vite+Express+PostgreSQL; demo: test@glucora.com / 123456; password salt is fixed string not SESSION_SECRET
